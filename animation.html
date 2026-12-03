@@ -1,0 +1,20 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><style>
+*{box-sizing:border-box}body{margin:0;background:#102d45;color:#ebf6ff;font:15px system-ui;border-radius:16px;padding:16px}canvas{width:100%;height:144px}section{display:flex;align-items:center;gap:9px;flex-wrap:wrap}button,select{border:1px solid #638298;background:#193e58;color:white;border-radius:8px;padding:6px 10px}input{flex:1;min-width:80px;accent-color:#66d5cf}output{font-variant-numeric:tabular-nums}small{color:#b9d2de}</style>
+<canvas id="scene" aria-label="Lò xo ngang và vật chuyển động quanh vị trí cân bằng"></canvas>
+<section><button id="play">▶ Phát</button><input id="seek" aria-label="Thời điểm" type="range" min="0" step="any"><select id="speed" aria-label="Tốc độ phát"><option value=".25">0.25×</option><option value=".5">0.5×</option><option selected>1×</option><option>2×</option></select><output id="read"></output></section><small>Vạch đứt chỉ x = 0. Tỉ lệ hình tự điều chỉnh theo biên độ lớn nhất của lần chạy.</small>
+<script>
+const data=__DATA__, xs=data.x,T=data.T,extent=Math.max(...xs.map(Math.abs),0.000001);
+const c=document.querySelector('#scene'),ctx=c.getContext('2d'),seek=document.querySelector('#seek'),btn=document.querySelector('#play');
+let t=0,running=false,previous;seek.max=T;seek.value=0;
+function draw(){const W=c.clientWidth,H=144,dpr=window.devicePixelRatio||1;c.width=W*dpr;c.height=H*dpr;ctx.scale(dpr,dpr);
+const index=t/T*(xs.length-1),i=Math.floor(index),x=xs[i]+((xs[i+1]??xs[i])-xs[i])*(index-i),cx=W*.56+x/extent*W*.28;
+ctx.strokeStyle='#54748b';ctx.setLineDash([4,5]);ctx.beginPath();ctx.moveTo(W*.56,16);ctx.lineTo(W*.56,121);ctx.stroke();ctx.setLineDash([]);
+ctx.fillStyle='#adc6d3';ctx.fillText('x = 0',W*.56+6,20);ctx.fillRect(W*.07,44,6,59);ctx.fillRect(W*.07,94,W*.87,2);
+ctx.strokeStyle='#6de1d5';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(W*.07+6,70);
+for(let j=0;j<=32;j++)ctx.lineTo(W*.07+7+(cx-20-W*.07-7)*j/32,70+(j===0||j===32?0:(j%2?10:-10)));ctx.stroke();
+ctx.fillStyle='#faaf63';ctx.fillRect(cx-18,51,36,41);seek.value=t;document.querySelector('#read').value='t = '+t.toFixed(2)+' s  ·  x = '+x.toFixed(3)+' m';}
+function pause(){running=false;btn.textContent='▶ Phát';previous=undefined}
+function frame(now){if(!running)return;if(previous!==undefined)t=Math.min(T,t+(now-previous)/1000*parseFloat(document.querySelector('#speed').value));previous=now;draw();if(t>=T)pause();else requestAnimationFrame(frame)}
+btn.onclick=()=>{if(running){pause();return}if(t>=T)t=0;running=true;btn.textContent='Ⅱ Dừng';requestAnimationFrame(frame)};
+seek.oninput=()=>{pause();t=Number(seek.value);draw()};window.onresize=draw;draw();
+</script></html>
